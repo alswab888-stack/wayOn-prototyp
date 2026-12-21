@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WayOn — Don't Just Track. Know the Journey.</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Malayalam -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#0F2A44',
+            teal: '#12A594',
+            offwhite: '#F7F9FB',
+            slate: '#334155',
+            crowdGreen: '#059669',
+            crowdGreenSoft: '#ECFDF5',
+            crowdYellow: '#D97706',
+            crowdYellowSoft: '#FFFBEB',
+            crowdRed: '#DC2626',
+            crowdRedSoft: '#FEF2F2',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Malayalam', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* True full-screen edge-to-edge mobile layout */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #F7F9FB;
+      font-family: 'Inter', 'Noto Sans Malayalam', system-ui, sans-serif;
+      color: #0F2A44;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Full-width on mobile; clean centered responsive column on desktop */
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #F7F9FB;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 640px) {
+      .app-shell {
+        max-width: 520px;
+        box-shadow: 0 0 40px rgba(15, 42, 68, 0.06);
+      }
+    }
+
+    /* Safe-area padding for notched phones & bottom home indicator bars */
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .main-bottom-pad {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    /* Utility & subtle animations */
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(18, 165, 148, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(18, 165, 148, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(18, 165, 148, 0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim {
+      animation: toastSlide 0.26s ease-out;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .qr-scan-line {
+      animation: scanLine 2.2s linear infinite;
+    }
+    @keyframes scanLine {
+      0% { top: 10%; }
+      50% { top: 86%; }
+      100% { top: 10%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Sticky Full-Width Top Header with Safe Area Inset -->
+    <header class="sticky top-0 z-30 w-full bg-navy text-white px-4 pb-3 safe-top rounded-b-2xl shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-teal flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-lg font-extrabold tracking-tight leading-none">WayOn</h1>
+              <span class="text-[9.5px] font-bold uppercase tracking-wider bg-teal/25 text-emerald-200 px-1.5 py-0.5 rounded-full">Prototype</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-tight mt-0.5 truncate" data-i18n="tagline">Don't Just Track. Know the Journey.</p>
+          </div>
+        </div>
+
+        <!-- Bilingual Toggle (EN / മലയാളം) -->
+        <button id="langToggle" onclick="toggleLanguage()" class="shrink-0 flex items-center bg-white/10 hover:bg-white/20 border border-white/20 rounded-full p-1 min-h-[40px] text-[11px] font-bold transition active:scale-95" aria-label="Toggle Language">
+          <span id="langEN" class="px-2.5 py-1 rounded-full bg-teal text-white">EN</span>
+          <span id="langML" class="px-2.5 py-1 rounded-full text-slate-200">മലയാളം</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Full-Screen Scrollable Content -->
+    <main class="flex-1 w-full px-4 pt-4 main-bottom-pad space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: PLAN                                              -->
+      <!-- ========================================================= -->
+      <section id="view-plan" class="fade-in space-y-3.5">
+        <!-- Origin & Destination Card -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold text-navy uppercase tracking-wide" data-i18n="plan_heading">Plan Your Multi-Modal Trip</span>
+            <span class="text-[10.5px] font-semibold text-teal bg-teal/10 px-2.5 py-0.5 rounded-full" data-i18n="kerala_corridor">Kerala Corridor</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-3 bg-offwhite border border-slate-200 rounded-xl px-3.5 min-h-[46px]">
+              <span class="w-2.5 h-2.5 rounded-full bg-navy shrink-0"></span>
+              <input id="originInput" type="text" value="Thrissur Bus Stand (Private)" class="w-full bg-transparent text-sm font-semibold text-navy focus:outline-none" aria-label="Origin" />
+            </div>
+            <div class="flex items-center gap-3 bg-offwhite border border-slate-200 rounded-xl px-3.5 min-h-[46px]">
+              <span class="w-2.5 h-2.5 rounded-full bg-crowdRed shrink-0"></span>
+              <input id="destInput" type="text" value="Cherai Beach / Junction" class="w-full bg-transparent text-sm font-semibold text-navy focus:outline-none" aria-label="Destination" />
+            </div>
+          </div>
+
+          <!-- Preset Corridor Chips -->
+          <div class="flex gap-2 mt-3 overflow-x-auto hide-scrollbar pb-0.5">
+            <button onclick="selectCorridor('thrissur')" id="chip-thrissur" class="shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-navy text-white transition active:scale-95">
+              Thrissur → Cherai
+            </button>
+            <button onclick="selectCorridor('perinthalmanna')" id="chip-perinthalmanna" class="shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-slate-100 text-slate border border-slate-200 hover:bg-slate-200 transition active:scale-95">
+              Perinthalmanna → Kochi
+            </button>
+          </div>
+        </div>
+
+        <!-- Leave-Now Smart Countdown Banner -->
+        <div class="bg-gradient-to-r from-navy to-[#184066] text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-ring shrink-0"></span>
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-300" data-i18n="leave_now_badge">Leave-Now Guidance</span>
+            </div>
+            <p class="text-[15px] font-extrabold leading-snug" id="leaveNowTitle">Leave Home by 7:17 AM</p>
+            <p class="text-xs text-slate-200 mt-0.5" id="leaveNowSub">Bus at 7:30 AM • Walk 10m + 3m safety buffer</p>
+          </div>
+          <div class="bg-white/15 border border-white/20 rounded-xl px-3.5 py-2 text-center shrink-0">
+            <div class="text-xl font-extrabold leading-none text-emerald-300" id="leaveCountdown">12m</div>
+            <div class="text-[10px] text-slate-200 mt-1" data-i18n="until_leave">to leave</div>
+          </div>
+        </div>
+
+        <!-- Branch-Off Recommendation Card -->
+        <div id="branchOffCard" class="bg-teal/10 border border-teal/40 rounded-2xl p-4">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-teal text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-teal" data-i18n="branch_off_title">Branch-Off Recommendation</span>
+              <p class="text-[13px] font-bold text-navy mt-0.5 leading-snug" id="branchOffText">
+                Do not go to Ernakulam Main Stand! Alight at <span class="text-teal underline decoration-2">Aluva Bypass Junction</span> to save <strong>1 hr 15 mins &amp; ₹55</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Filter Pills -->
+        <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-0.5">
+          <button onclick="applyFilter('fastest')" data-filter="fastest" class="filter-pill shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-teal text-white transition active:scale-95" data-i18n="filter_fastest">Fastest</button>
+          <button onclick="applyFilter('crowd')" data-filter="crowd" class="filter-pill shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-white text-slate border border-slate-200 transition active:scale-95" data-i18n="filter_crowd">Least Crowded</button>
+          <button onclick="applyFilter('transfers')" data-filter="transfers" class="filter-pill shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-white text-slate border border-slate-200 transition active:scale-95" data-i18n="filter_transfers">Fewest Transfers</button>
+          <button onclick="applyFilter('fare')" data-filter="fare" class="filter-pill shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-white text-slate border border-slate-200 transition active:scale-95" data-i18n="filter_fare">Lowest Fare</button>
+        </div>
+
+        <!-- Comparable Route Cards -->
+        <div id="routeCardsContainer" class="space-y-3"></div>
+
+        <!-- Prototype Disclaimer -->
+        <p class="text-[10.5px] text-center text-slate-400 italic pt-1" data-i18n="disclaimer">
+          *Assumption / Prototype Data — Simulated demo for pitch presentation only.
+        </p>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: LIVE                                              -->
+      <!-- ========================================================= -->
+      <section id="view-live" class="hidden fade-in space-y-3.5">
+        <!-- Active Trip Banner -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <span class="text-[10.5px] font-bold uppercase tracking-wider text-teal" data-i18n="live_tracking">Live Hybrid Tracking • Active</span>
+            <h2 class="text-[15px] font-extrabold text-navy mt-0.5 truncate" id="liveTripTitle">Thrissur → Cherai (via Aluva)</h2>
+            <p class="text-xs text-slate mt-0.5" id="liveBusMeta">Private Bus KL-45-G-8210 • Est. arrival 09:18 AM</p>
+          </div>
+          <span class="w-3.5 h-3.5 rounded-full bg-crowdGreen pulse-ring shrink-0"></span>
+        </div>
+
+        <!-- Prominent GET-OFF ALERT Card -->
+        <div class="bg-crowdYellowSoft border-2 border-crowdYellow/70 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-crowdYellow text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-crowdYellow" data-i18n="get_off_alert">GET-OFF ALERT — NEXT STOP!</span>
+                <span class="text-[10.5px] font-bold bg-crowdYellow text-white px-2.5 py-0.5 rounded-full">~2 mins</span>
+              </div>
+              <p class="text-[15px] font-extrabold text-navy mt-1">Aluva Bypass Junction • 1.2 km</p>
+              <p class="text-xs text-slate mt-0.5 leading-snug" data-i18n="get_off_desc">
+                Prepare to alight! Do not stay on until Ernakulam Main Stand. Connection bus to Cherai leaves from Bay 3 in 9 mins.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mid-Journey Traffic Trap Simulator -->
+        <div class="space-y-3">
+          <button id="simulateBlockBtn" onclick="toggleTrafficBlock()" class="w-full min-h-[46px] px-4 rounded-xl bg-crowdRedSoft border border-crowdRed/40 text-crowdRed text-xs font-extrabold flex items-center justify-center gap-2 hover:bg-red-100 transition active:scale-[0.98]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            <span data-i18n="sim_block_btn">Simulate Traffic Block (+22m)</span>
+          </button>
+
+          <!-- Smart Escape Rerouting Alert -->
+          <div id="escapeAlertCard" class="hidden fade-in bg-navy text-white rounded-2xl p-4 shadow-md border-l-4 border-teal">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal" data-i18n="escape_title">Smart Escape Rerouting</span>
+              <span class="text-[10.5px] font-bold bg-crowdRed px-2.5 py-0.5 rounded-full">+22m Block</span>
+            </div>
+            <p class="text-[13px] font-bold leading-snug" data-i18n="escape_body">
+              Block detected ahead! Alight &amp; walk 120m to Railway Station / Bay 3 for next train/bus in 6 mins — <span class="text-emerald-300">save ~15 mins!</span>
+            </p>
+            <p class="text-[11px] text-slate-300 mt-1.5" data-i18n="escape_note">Extra fare est.: ~₹10–₹15 • Confirmed via 4–5 min speed drop</p>
+            <div class="flex gap-2.5 mt-3">
+              <button onclick="showToast(currentLang==='en' ? 'Escape route activated! Walking guidance updated.' : 'ബദൽ റൂട്ട് തിരഞ്ഞെടുത്തു! നടത്ത വഴികാട്ടി പുതുക്കി.')" class="flex-1 min-h-[44px] bg-teal text-white text-xs font-extrabold rounded-xl active:scale-95 transition" data-i18n="switch_route">Switch Route</button>
+              <button onclick="toggleTrafficBlock()" class="px-4 min-h-[44px] bg-white/15 text-white text-xs font-semibold rounded-xl active:scale-95 transition" data-i18n="stay_bus">Stay on Bus</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Stop Timeline -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <h3 class="text-xs font-bold text-navy uppercase tracking-wide mb-3.5" data-i18n="stop_timeline">Stop Timeline</h3>
+          <div class="space-y-3.5 relative pl-6 border-l-2 border-slate-200 ml-2">
+            <div class="relative">
+              <span class="w-3 h-3 rounded-full bg-navy absolute -left-[31px] top-1 border-2 border-white"></span>
+              <p class="text-xs font-bold text-slate-500">Thrissur Bus Stand <span class="text-[10.5px] font-medium">(Passed)</span></p>
+            </div>
+            <div class="relative">
+              <span class="w-3 h-3 rounded-full bg-navy absolute -left-[31px] top-1 border-2 border-white"></span>
+              <p class="text-xs font-bold text-slate-500">Angamaly <span class="text-[10.5px] font-medium">(Passed)</span></p>
+            </div>
+            <div class="relative bg-crowdGreenSoft border border-crowdGreen/30 rounded-xl p-3 -ml-1">
+              <span class="w-3.5 h-3.5 rounded-full bg-teal absolute -left-[28px] top-3.5 border-2 border-white pulse-ring"></span>
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-extrabold text-navy">Aluva Bypass Junction</p>
+                <span class="text-[10px] font-bold bg-teal text-white px-2 py-0.5 rounded-full shrink-0" data-i18n="alight_here">Alight Here</span>
+              </div>
+              <p class="text-[11px] text-crowdGreen font-semibold mt-0.5">Intermediate Transfer Stop • 1.2 km</p>
+            </div>
+            <div class="relative opacity-65">
+              <span class="w-3 h-3 rounded-full bg-slate-300 absolute -left-[31px] top-1 border-2 border-white"></span>
+              <p class="text-xs font-semibold text-slate-400">Kalamassery <span class="text-[10.5px]">(Skip)</span></p>
+            </div>
+            <div class="relative opacity-55">
+              <span class="w-3 h-3 rounded-full bg-slate-300 absolute -left-[31px] top-1 border-2 border-white"></span>
+              <p class="text-xs font-semibold text-slate-400">Ernakulam Town <span class="text-[10.5px]">(Avoid)</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Walking Transfer Guide with Inline SVG Mini-Map -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-bold text-navy uppercase tracking-wide" data-i18n="walk_guide">Walking Transfer Guide</h3>
+            <span class="text-xs font-bold text-teal">80m • 1–2 mins</span>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-[#EEF4F7]">
+            <svg viewBox="0 0 360 132" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="360" height="132" fill="#EBF2F6" />
+              <path d="M0 96 L360 74" stroke="#FFFFFF" stroke-width="18" />
+              <path d="M110 0 L135 132" stroke="#FFFFFF" stroke-width="14" />
+              <path d="M250 0 L240 132" stroke="#FFFFFF" stroke-width="12" />
+              <path d="M68 92 L122 89 L125 58 L244 50 L286 40" fill="none" stroke="#12A594" stroke-width="3.5" stroke-dasharray="6,5" stroke-linecap="round" />
+              <circle cx="68" cy="92" r="8" fill="#0F2A44" />
+              <circle cx="68" cy="92" r="3" fill="#FFFFFF" />
+              <rect x="16" y="104" width="106" height="18" rx="4" fill="#0F2A44" />
+              <text x="69" y="116" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700">Aluva Drop-Off</text>
+              <circle cx="286" cy="40" r="9" fill="#12A594" />
+              <circle cx="286" cy="40" r="3.5" fill="#FFFFFF" />
+              <rect x="218" y="12" width="128" height="18" rx="4" fill="#12A594" />
+              <text x="282" y="24" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="700">Bay 3 / Platform 2</text>
+              <rect x="150" y="36" width="66" height="16" rx="8" fill="#FFFFFF" stroke="#12A594" stroke-width="1" />
+              <text x="183" y="47" text-anchor="middle" fill="#0F2A44" font-size="8.2" font-weight="700">80m walk</text>
+            </svg>
+          </div>
+          <p class="text-xs text-slate mt-2.5" data-i18n="walk_desc">Walk 45m straight, cross at pedestrian signal, slight left to Bay 3 / Platform 2.</p>
+        </div>
+
+        <!-- One-Tap Deep Links -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openTicketModal('UTS Train Ticket', 'Redirecting to Indian Railways UTS Unreserved Ticket app for Aluva → Ernakulam (Est. ₹10).')" class="min-h-[56px] bg-white border border-slate-200 rounded-xl p-3 text-left shadow-sm hover:border-teal transition active:scale-95">
+            <div class="text-[10px] font-bold uppercase text-teal">One-Tap Deep Link</div>
+            <div class="text-xs font-extrabold text-navy mt-0.5">UTS Train Ticket</div>
+          </button>
+          <button onclick="openTicketModal('Kochi Metro QR', 'Opening Kochi Metro QR Ticketing for Aluva → Kaloor / Kakkanad feeder (Est. ₹30).')" class="min-h-[56px] bg-white border border-slate-200 rounded-xl p-3 text-left shadow-sm hover:border-teal transition active:scale-95">
+            <div class="text-[10px] font-bold uppercase text-teal">One-Tap Deep Link</div>
+            <div class="text-xs font-extrabold text-navy mt-0.5">Kochi Metro QR</div>
+          </button>
+        </div>
+
+        <p class="text-[10.5px] text-center text-slate-400 italic pt-1" data-i18n="disclaimer">
+          *Assumption / Prototype Data — Simulated demo for pitch presentation only.
+        </p>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: CROWD                                             -->
+      <!-- ========================================================= -->
+      <section id="view-crowd" class="hidden fade-in space-y-3.5">
+        <!-- Privacy-First ETM Badge -->
+        <div class="bg-crowdGreenSoft border border-crowdGreen/30 rounded-2xl p-3.5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-crowdGreen text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-extrabold text-crowdGreen" data-i18n="privacy_badge">Privacy-First ETM Cloud API Sync</p>
+            <p class="text-[11px] text-slate leading-tight mt-0.5">No Fare Data Stored • 5 Anonymous Fields Only</p>
+          </div>
+        </div>
+
+        <!-- Bus Selector -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <label class="text-xs font-bold text-navy uppercase tracking-wide block mb-2.5" data-i18n="select_bus">Select Active Bus</label>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button onclick="selectBus('KL-45-G-8210')" id="bus-btn-1" class="text-left min-h-[56px] p-3 rounded-xl border-2 border-teal bg-teal/5 transition active:scale-[0.98]">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold text-navy">KL-45-G-8210</span>
+                <span class="text-[10.5px] font-bold text-crowdGreen bg-crowdGreenSoft px-2.5 py-0.5 rounded-full">Live ETM</span>
+              </div>
+              <p class="text-xs text-slate mt-0.5">Thrissur → Aluva Bypass (40 Seats)</p>
+            </button>
+            <button onclick="selectBus('KL-53-E-4210')" id="bus-btn-2" class="text-left min-h-[56px] p-3 rounded-xl border border-slate-200 bg-offwhite transition active:scale-[0.98]">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold text-navy">KL-53-E-4210</span>
+                <span class="text-[10.5px] font-bold text-crowdRed bg-crowdRedSoft px-2.5 py-0.5 rounded-full">Live ETM</span>
+              </div>
+              <p class="text-xs text-slate mt-0.5">Perinthalmanna → Shoranur (40 Seats)</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage-Load Progress Bars -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-navy uppercase tracking-wide" data-i18n="stage_load_title">Live Stage-Load Calculation</h3>
+            <span class="text-[10.5px] font-semibold text-slate-400">Synced 1m ago</span>
+          </div>
+          <div class="bg-offwhite rounded-lg px-3 py-2 text-[11px] font-mono text-navy border border-slate-200">
+            Stage Load = (Boarding) − (Alighting)
+          </div>
+          <div id="stageLoadBars" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Interactive 1-Click Crowd Feedback -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-navy uppercase tracking-wide" data-i18n="feedback_title">Optional 1-Click Crowd Feedback</h3>
+            <span class="text-[10.5px] font-bold text-teal bg-teal/10 px-2.5 py-0.5 rounded-full">+5 pts</span>
+          </div>
+          <p class="text-xs text-slate mb-3" id="feedbackStatus" data-i18n="feedback_prompt">Confirm current bus crowd to help fellow commuters &amp; earn WayOn Rewards points.</p>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="submitCrowdFeedback('green')" class="min-h-[54px] px-2 rounded-xl bg-crowdGreenSoft border border-crowdGreen/40 text-crowdGreen text-xs font-extrabold hover:bg-emerald-100 transition active:scale-95">
+              Seats Available<br /><span class="font-medium text-[10px]">(Green)</span>
+            </button>
+            <button onclick="submitCrowdFeedback('yellow')" class="min-h-[54px] px-2 rounded-xl bg-crowdYellowSoft border border-crowdYellow/40 text-crowdYellow text-xs font-extrabold hover:bg-amber-100 transition active:scale-95">
+              Standing<br /><span class="font-medium text-[10px]">(Yellow)</span>
+            </button>
+            <button onclick="submitCrowdFeedback('red')" class="min-h-[54px] px-2 rounded-xl bg-crowdRedSoft border border-crowdRed/40 text-crowdRed text-xs font-extrabold hover:bg-red-100 transition active:scale-95">
+              Heavy Crowd<br /><span class="font-medium text-[10px]">(Red)</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[10.5px] text-center text-slate-400 italic pt-1" data-i18n="disclaimer">
+          *Assumption / Prototype Data — Simulated demo for pitch presentation only.
+        </p>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: WALLET                                            -->
+      <!-- ========================================================= -->
+      <section id="view-wallet" class="hidden fade-in space-y-3.5">
+        <!-- WayOn Rewards Wallet (Points-Only) -->
+        <div class="bg-gradient-to-br from-navy via-[#143757] to-teal text-white rounded-2xl p-4 shadow-md">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200" data-i18n="rewards_wallet">WayOn Rewards Wallet</span>
+            <span class="text-[10px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">Points-Only</span>
+          </div>
+          <div class="flex items-end justify-between mt-3">
+            <div>
+              <span class="text-4xl font-extrabold leading-none" id="rewardPointsDisplay">145</span>
+              <span class="text-xs text-emerald-200 font-semibold ml-1">pts</span>
+              <p class="text-[11px] text-slate-200 mt-1">Earn +5 pts per verified crowd feedback</p>
+            </div>
+            <button onclick="openRedeemModal()" class="min-h-[44px] bg-white text-navy text-xs font-extrabold px-4 rounded-xl shadow-sm active:scale-95 transition" data-i18n="redeem_btn">Redeem</button>
+          </div>
+        </div>
+
+        <!-- Direct UPI & Partner Transit Wallet -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-navy uppercase tracking-wide" data-i18n="pay_title">Direct UPI &amp; Transit Wallet</h3>
+            <span class="text-[10px] font-bold text-teal bg-teal/10 px-2.5 py-0.5 rounded-full">Phase 8</span>
+          </div>
+          <button onclick="openUpiModal()" class="w-full min-h-[48px] px-4 rounded-xl bg-teal text-white text-xs font-extrabold flex items-center justify-center gap-2 hover:bg-[#0e8f80] transition active:scale-[0.98]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+            </svg>
+            <span data-i18n="scan_pay">Direct UPI Scan &amp; Pay (Mock QR)</span>
+          </button>
+          <div class="bg-offwhite rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-navy">Partner-Powered WayOn Transit Wallet</p>
+              <p class="text-[11px] text-slate">RBI-licensed PPI partner — Scale Phase</p>
+            </div>
+            <span class="text-[10px] font-bold text-slate-600 bg-slate-200 px-2.5 py-0.5 rounded-full shrink-0">Planned</span>
+          </div>
+        </div>
+
+        <!-- Safe-Commute Mode -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xs font-bold text-navy uppercase tracking-wide" data-i18n="safe_mode">Safe-Commute Mode</h3>
+              <p class="text-[11px] text-slate">Well-lit transfer hubs &amp; live trip sharing</p>
+            </div>
+            <button id="safeModeToggle" onclick="toggleSafeMode()" class="w-14 h-8 bg-teal rounded-full p-1 transition flex items-center justify-end shrink-0" aria-label="Toggle Safe-Commute Mode">
+              <span class="w-6 h-6 bg-white rounded-full shadow-sm"></span>
+            </button>
+          </div>
+          <div id="safeModePanel" class="bg-crowdGreenSoft border border-crowdGreen/30 rounded-xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-navy">Hub: Aluva / Shoranur Jn</span>
+              <span class="font-bold text-crowdGreen">★★★★★ 4.8/5</span>
+            </div>
+            <p class="text-[11px] text-slate">Well-lit, high passenger activity, police aid booth nearby.</p>
+            <button onclick="showToast(currentLang==='en' ? 'Live Trip & ETA link copied for WhatsApp/SMS!' : 'WhatsApp/SMS ഷെയറിംഗിനായി ലൈവ് യാത്രാ ലിങ്ക് തയ്യാറായി!')" class="w-full min-h-[44px] bg-crowdGreen text-white rounded-xl text-xs font-extrabold active:scale-95 transition" data-i18n="share_trip">Share Live Trip via WhatsApp / SMS</button>
+          </div>
+        </div>
+
+        <!-- Last-Mile Feeder (Phase 5) & Hyperlocal Auto/Taxi Stand Directory (Phase 9) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-navy uppercase tracking-wide" data-i18n="last_mile_title">Last-Mile Feeder &amp; Local Auto</h3>
+            <span class="text-[10px] font-bold text-crowdYellow bg-crowdYellowSoft px-2.5 py-0.5 rounded-full">Phase 5 &amp; 9</span>
+          </div>
+          <!-- App Cab Links -->
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="showToast('Opening Uber deep link (est. ₹75–₹95)')" class="min-h-[44px] rounded-xl bg-offwhite border border-slate-200 text-[11px] font-bold text-navy hover:border-teal transition active:scale-95">Uber</button>
+            <button onclick="showToast('Opening Ola deep link (est. ₹70–₹90)')" class="min-h-[44px] rounded-xl bg-offwhite border border-slate-200 text-[11px] font-bold text-navy hover:border-teal transition active:scale-95">Ola</button>
+            <button onclick="showToast('Opening Rapido deep link (est. ₹40–₹55)')" class="min-h-[44px] rounded-xl bg-offwhite border border-slate-200 text-[11px] font-bold text-navy hover:border-teal transition active:scale-95">Rapido</button>
+            <button onclick="showToast('Opening Namma Yatri (zero-commission)')" class="min-h-[44px] rounded-xl bg-offwhite border border-slate-200 text-[11px] font-bold text-teal hover:border-teal transition active:scale-95">Namma</button>
+          </div>
+          <!-- Local Auto/Taxi Stand Directory (Phase 9) -->
+          <div class="bg-crowdYellowSoft border border-crowdYellow/40 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-navy">Aluva Bypass Auto Stand #4</p>
+                <p class="text-[11px] text-slate">Est. meter fare: ₹35–₹45 • 12 autos active</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="showToast('Mock Call initiated to Auto Stand #4')" class="min-h-[40px] px-3 bg-navy text-white text-[11px] font-bold rounded-lg active:scale-95 transition">Call</button>
+                <button onclick="showToast('Mock WhatsApp dispatch sent to Stand #4')" class="min-h-[40px] px-3 bg-crowdGreen text-white text-[11px] font-bold rounded-lg active:scale-95 transition">WA</button>
+              </div>
+            </div>
+            <div class="border-t border-crowdYellow/30 pt-2 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-extrabold text-navy">Shoranur Jn Prepaid Taxi Desk</p>
+                <p class="text-[11px] text-slate">Est. fare: ₹120–₹160 • 24x7 rural feeder</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button onclick="showToast('Mock Call initiated to Shoranur Taxi Desk')" class="min-h-[40px] px-3 bg-navy text-white text-[11px] font-bold rounded-lg active:scale-95 transition">Call</button>
+                <button onclick="showToast('Mock WhatsApp dispatch sent to Taxi Desk')" class="min-h-[40px] px-3 bg-crowdGreen text-white text-[11px] font-bold rounded-lg active:scale-95 transition">WA</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WayOn Pro Preview Card -->
+        <div class="bg-navy text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-teal">WayOn Pro</span>
+            <p class="text-base font-extrabold">₹150 / month</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Ad-free • Seat-probability • 2x rewards</p>
+          </div>
+          <button onclick="showToast(currentLang==='en' ? 'Mock WayOn Pro activated for demo!' : 'ഡെമോയ്‌ക്കായി WayOn Pro ആക്ടിവേറ്റ് ചെയ്തു!')" class="shrink-0 min-h-[44px] bg-teal text-white text-xs font-extrabold px-4 rounded-xl active:scale-95 transition" data-i18n="subscribe_btn">Subscribe</button>
+        </div>
+
+        <p class="text-[10.5px] text-center text-slate-400 italic pt-1" data-i18n="disclaimer">
+          *Assumption / Prototype Data — Simulated demo for pitch presentation only.
+        </p>
+      </section>
+
+    </main>
+
+    <!-- Fixed Full-Width Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 w-full bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom shadow-[0_-4px_20px_rgba(15,42,68,0.06)]">
+      <div class="w-full max-w-[520px] mx-auto px-2 pt-1.5 flex items-center justify-around">
+        <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex-1 min-h-[50px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-navy font-bold transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+          <span class="text-[11px]" data-i18n="nav_plan">Plan</span>
+        </button>
+        <button onclick="switchTab('live')" id="nav-live" class="nav-btn flex-1 min-h-[50px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-400 font-medium transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="text-[11px]" data-i18n="nav_live">Live</span>
+        </button>
+        <button onclick="switchTab('crowd')" id="nav-crowd" class="nav-btn flex-1 min-h-[50px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-400 font-medium transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="text-[11px]" data-i18n="nav_crowd">Crowd</span>
+        </button>
+        <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn flex-1 min-h-[50px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-slate-400 font-medium transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          <span class="text-[11px]" data-i18n="nav_wallet">Wallet</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Modal Overlay (UPI QR, Deep Links, Redeem) -->
+    <div id="modalOverlay" class="hidden fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-[380px] w-full p-5 shadow-2xl fade-in">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="modalTitle" class="text-base font-extrabold text-navy">Modal</h3>
+          <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
+        </div>
+        <div id="modalBody" class="text-xs text-slate space-y-3"></div>
+        <button onclick="closeModal()" class="w-full min-h-[46px] mt-4 bg-navy text-white text-xs font-extrabold rounded-xl active:scale-95 transition">Done</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-navy text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-white/15 max-w-[92vw] text-center toast-anim"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & ASSUMED MOCK DATA
+    // =========================================================================
+    let currentLang = 'en';
+    let currentCorridor = 'thrissur';
+    let currentFilter = 'fastest';
+    let rewardPoints = 145;
+    let safeModeOn = true;
+    let currentBusId = 'KL-45-G-8210';
+
+    const i18n = {
+      en: {
+        tagline: "Don't Just Track. Know the Journey.",
+        plan_heading: "Plan Your Multi-Modal Trip",
+        kerala_corridor: "Kerala Corridor",
+        leave_now_badge: "Leave-Now Guidance",
+        until_leave: "to leave",
+        branch_off_title: "Branch-Off Recommendation",
+        filter_fastest: "Fastest",
+        filter_crowd: "Least Crowded",
+        filter_transfers: "Fewest Transfers",
+        filter_fare: "Lowest Fare",
+        live_tracking: "Live Hybrid Tracking • Active",
+        get_off_alert: "GET-OFF ALERT — NEXT STOP!",
+        get_off_desc: "Prepare to alight! Do not stay on until Ernakulam Main Stand. Connection bus to Cherai leaves from Bay 3 in 9 mins.",
+        sim_block_btn: "Simulate Traffic Block (+22m)",
+        escape_title: "Smart Escape Rerouting",
+        escape_body: 'Block detected ahead! Alight & walk 120m to Railway Station / Bay 3 for next train/bus in 6 mins — <span class="text-emerald-300">save ~15 mins!</span>',
+        escape_note: "Extra fare est.: ~₹10–₹15 • Confirmed via 4–5 min speed drop",
+        switch_route: "Switch Route",
+        stay_bus: "Stay on Bus",
+        stop_timeline: "Stop Timeline",
+        alight_here: "Alight Here",
+        walk_guide: "Walking Transfer Guide",
+        walk_desc: "Walk 45m straight, cross at pedestrian signal, slight left to Bay 3 / Platform 2.",
+        privacy_badge: "Privacy-First ETM Cloud API Sync",
+        select_bus: "Select Active Bus",
+        stage_load_title: "Live Stage-Load Calculation",
+        feedback_title: "Optional 1-Click Crowd Feedback",
+        feedback_prompt: "Confirm current bus crowd to help fellow commuters & earn WayOn Rewards points.",
+        rewards_wallet: "WayOn Rewards Wallet",
+        redeem_btn: "Redeem",
+        pay_title: "Direct UPI & Transit Wallet",
+        scan_pay: "Direct UPI Scan & Pay (Mock QR)",
+        safe_mode: "Safe-Commute Mode",
+        share_trip: "Share Live Trip via WhatsApp / SMS",
+        last_mile_title: "Last-Mile Feeder & Local Auto",
+        subscribe_btn: "Subscribe",
+        nav_plan: "Plan",
+        nav_live: "Live",
+        nav_crowd: "Crowd",
+        nav_wallet: "Wallet",
+        disclaimer: "*Assumption / Prototype Data — Simulated demo for pitch presentation only.",
+        start_journey: "Start Journey"
+      },
+      ml: {
+        tagline: "വെറുതെ ട്രാക്ക് ചെയ്യരുത്. യാത്ര അറിയൂ.",
+        plan_heading: "നിങ്ങളുടെ യാത്ര ആസൂത്രണം ചെയ്യുക",
+        kerala_corridor: "കേരള ഇടനാഴി",
+        leave_now_badge: "ഇപ്പോൾ ഇറങ്ങേണ്ട സമയം",
+        until_leave: "ഇറങ്ങാൻ",
+        branch_off_title: "ഇടക്കാല സ്റ്റോപ്പ് നിർദ്ദേശം",
+        filter_fastest: "വേഗതയേറിയത്",
+        filter_crowd: "തിരക്ക് കുറഞ്ഞത്",
+        filter_transfers: "കുറവ് മാറ്റങ്ങൾ",
+        filter_fare: "കുറഞ്ഞ നിരക്ക്",
+        live_tracking: "ലൈവ് ഹൈബ്രിഡ് ട്രാക്കിംഗ് • സജീവം",
+        get_off_alert: "ഇറങ്ങാനുള്ള മുന്നറിയിപ്പ് — അടുത്ത സ്റ്റോപ്പ്!",
+        get_off_desc: "ഇറങ്ങാൻ തയ്യാറാകൂ! എറണാകുളം മെയിൻ സ്റ്റാൻഡ് വരെ പോകേണ്ടതില്ല. ചെറായി ബസ് ബേ 3-ൽ നിന്ന് 9 മിനിറ്റിൽ.",
+        sim_block_btn: "ട്രാഫിക് ബ്ലോക്ക് സിമുലേറ്റ് ചെയ്യുക (+22m)",
+        escape_title: "സ്മാർട്ട് എസ്കേപ്പ് റീറൂട്ടിംഗ്",
+        escape_body: 'മുന്നിൽ ബ്ലോക്ക് ഉണ്ട്! ഇവിടെ ഇറങ്ങി 120m നടന്നാൽ റെയിൽവേ സ്റ്റേഷൻ/ബേ 3-ൽ നിന്ന് 6 മിനിറ്റിൽ കണക്ഷൻ ലഭിക്കും — <span class="text-emerald-300">~15 മിനിറ്റ് ലാഭിക്കാം!</span>',
+        escape_note: "അധിക നിരക്ക് ഏകദേശം: ₹10–₹15 • 4–5 മിനിറ്റ് വേഗത കുറവ് വഴി സ്ഥിരീകരിച്ചു",
+        switch_route: "റൂട്ട് മാറ്റുക",
+        stay_bus: "ബസ്സിൽ തുടരുക",
+        stop_timeline: "സ്റ്റോപ്പ് ടൈംലൈൻ",
+        alight_here: "ഇവിടെ ഇറങ്ങുക",
+        walk_guide: "നടത്ത ട്രാൻസ്ഫർ വഴികാട്ടി",
+        walk_desc: "45m നേരെ നടക്കുക, സിഗ്നലിൽ റോഡ് മുറിച്ചുകടന്ന് ഇടത്തേക്ക് ബേ 3 / പ്ലാറ്റ്‌ഫോം 2-ലേക്ക്.",
+        privacy_badge: "സ്വകാര്യത സംരക്ഷിക്കുന്ന ETM Cloud API സിങ്ക്",
+        select_bus: "ബസ് തിരഞ്ഞെടുക്കുക",
+        stage_load_title: "ലൈവ് സ്റ്റേജ്-ലോഡ് കണക്കുകൂട്ടൽ",
+        feedback_title: "ഓപ്ഷണൽ 1-ക്ലിക്ക് തിരക്ക് ഫീഡ്‌ബാക്ക്",
+        feedback_prompt: "മറ്റ് യാത്രക്കാരെ സഹായിക്കാനും WayOn പോയിന്റുകൾ നേടാനും തിരക്ക് സ്ഥിരീകരിക്കുക.",
+        rewards_wallet: "WayOn റിവാർഡ്സ് വാലറ്റ്",
+        redeem_btn: "റിഡീം",
+        pay_title: "ഡയറക്റ്റ് UPI & ട്രാൻസിറ്റ് വാലറ്റ്",
+        scan_pay: "ഡയറക്റ്റ് UPI സ്കാൻ & പേ (Mock QR)",
+        safe_mode: "സേഫ്-കമ്മ്യൂട്ട് മോഡ്",
+        share_trip: "WhatsApp / SMS വഴി യാത്ര പങ്കുവെക്കുക",
+        last_mile_title: "ലാസ്റ്റ്-മൈൽ & ലോക്കൽ ഓട്ടോ",
+        subscribe_btn: "സബ്സ്ക്രൈബ്",
+        nav_plan: "പ്ലാൻ",
+        nav_live: "ലൈവ്",
+        nav_crowd: "തിരക്ക്",
+        nav_wallet: "വാലറ്റ്",
+        disclaimer: "*അനുമാന / പ്രോട്ടോടൈപ്പ് ഡാറ്റ — പിച്ച് പ്രസന്റേഷനുള്ള സിമുലേറ്റഡ് ഡെമോ മാത്രം.",
+        start_journey: "യാത്ര തുടങ്ങുക"
+      }
+    };
+
+    const corridorData = {
+      thrissur: {
+        origin: "Thrissur Bus Stand (Private)",
+        dest: "Cherai Beach / Junction",
+        leaveTitle: "Leave Home by 7:17 AM",
+        leaveSub: "Bus at 7:30 AM • Walk 10m + 3m safety buffer",
+        countdown: "12m",
+        branchText: 'Do not go to Ernakulam Main Stand! Alight at <span class="text-teal underline decoration-2">Aluva Bypass Junction</span> to save <strong>1 hr 15 mins &amp; ₹55</strong>.',
+        routes: [
+          {
+            id: 1,
+            name: "Option 1: Direct KSRTC",
+            breakdown: "1 KSRTC Super Fast via Ernakulam Town (Backtrack)",
+            durationMins: 185,
+            durationLabel: "~3 hrs 05 mins",
+            fare: 140,
+            transfers: 0,
+            crowd: "red",
+            crowdLabel: "Red • Crowded",
+          },
+          {
+            id: 2,
+            name: "Option 2: Private Bus Hop",
+            breakdown: "Thrissur → Aluva → Cherai (+80m walk)",
+            durationMins: 108,
+            durationLabel: "~1 hr 48 mins",
+            fare: 85,
+            transfers: 1,
+            crowd: "yellow",
+            crowdLabel: "Yellow • Moderate",
+          },
+          {
+            id: 3,
+            name: "Option 3: WayOn Multi-Modal",
+            breakdown: "Private Bus → Aluva Bypass → Express Feeder",
+            durationMins: 96,
+            durationLabel: "~1 hr 36 mins",
+            fare: 80,
+            transfers: 1,
+            crowd: "green",
+            crowdLabel: "Green • Seats Available",
+          }
+        ]
+      },
+      perinthalmanna: {
+        origin: "Perinthalmanna Bus Stand",
+        dest: "Kochi (Kaloor Metro)",
+        leaveTitle: "Leave Home by 7:02 AM",
+        leaveSub: "Bus at 7:15 AM • Walk 10m + 3m safety buffer",
+        countdown: "08m",
+        branchText: 'Skip highway traffic! Switch at <span class="text-teal underline decoration-2">Shoranur Junction</span> to MEMU Train + Kochi Metro to save <strong>1 hr 15 mins</strong>.',
+        routes: [
+          {
+            id: 1,
+            name: "Option 1: Direct KSRTC",
+            breakdown: "1 KSRTC Super Fast (Highway traffic exposure)",
+            durationMins: 210,
+            durationLabel: "~3 hrs 30 mins",
+            fare: 195,
+            transfers: 0,
+            crowd: "red",
+            crowdLabel: "Red • Crowded",
+          },
+          {
+            id: 2,
+            name: "Option 2: Private Bus Hop",
+            breakdown: "2 Private Buses + 120m transfer walk",
+            durationMins: 170,
+            durationLabel: "~2 hrs 50 mins",
+            fare: 135,
+            transfers: 1,
+            crowd: "yellow",
+            crowdLabel: "Yellow • Moderate",
+          },
+          {
+            id: 3,
+            name: "Option 3: WayOn Multi-Modal",
+            breakdown: "Private Bus → Shoranur MEMU → Kochi Metro",
+            durationMins: 135,
+            durationLabel: "~2 hrs 15 mins",
+            fare: 110,
+            transfers: 2,
+            crowd: "green",
+            crowdLabel: "Green • Seats Available",
+          }
+        ]
+      }
+    };
+
+    const busData = {
+      'KL-45-G-8210': [
+        { seg: 'Thrissur → Angamaly', boarded: 28, alighted: 6, cap: 40 },
+        { seg: 'Angamaly → Aluva Bypass', boarded: 32, alighted: 14, cap: 40 }
+      ],
+      'KL-53-E-4210': [
+        { seg: 'Perinthalmanna → Pattambi', boarded: 30, alighted: 5, cap: 40 },
+        { seg: 'Pattambi → Shoranur', boarded: 50, alighted: 5, cap: 40 }
+      ]
+    };
+
+    // =========================================================================
+    // NAVIGATION & LANGUAGE
+    // =========================================================================
+    function switchTab(tab) {
+      ['plan', 'live', 'crowd', 'wallet'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
+        const btn = document.getElementById('nav-' + id);
+        if (id === tab) {
+          btn.classList.remove('text-slate-400', 'font-medium');
+          btn.classList.add('text-navy', 'font-bold');
+        } else {
+          btn.classList.remove('text-navy', 'font-bold');
+          btn.classList.add('text-slate-400', 'font-medium');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'ml' : 'en';
+      document.getElementById('langEN').className = currentLang === 'en'
+        ? 'px-2.5 py-1 rounded-full bg-teal text-white'
+        : 'px-2.5 py-1 rounded-full text-slate-200';
+      document.getElementById('langML').className = currentLang === 'ml'
+        ? 'px-2.5 py-1 rounded-full bg-teal text-white'
+        : 'px-2.5 py-1 rounded-full text-slate-200';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang][key]) {
+          el.innerHTML = i18n[currentLang][key];
+        }
+      });
+      renderRoutes();
+    }
+
+    // =========================================================================
+    // PLAN TAB
+    // =========================================================================
+    function selectCorridor(key) {
+      currentCorridor = key;
+      const d = corridorData[key];
+      document.getElementById('originInput').value = d.origin;
+      document.getElementById('destInput').value = d.dest;
+      document.getElementById('leaveNowTitle').textContent = d.leaveTitle;
+      document.getElementById('leaveNowSub').textContent = d.leaveSub;
+      document.getElementById('leaveCountdown').textContent = d.countdown;
+      document.getElementById('branchOffText').innerHTML = d.branchText;
+
+      document.getElementById('chip-thrissur').className = key === 'thrissur'
+        ? 'shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-navy text-white transition active:scale-95'
+        : 'shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-slate-100 text-slate border border-slate-200 transition active:scale-95';
+      document.getElementById('chip-perinthalmanna').className = key === 'perinthalmanna'
+        ? 'shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-navy text-white transition active:scale-95'
+        : 'shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-slate-100 text-slate border border-slate-200 transition active:scale-95';
+
+      document.getElementById('liveTripTitle').textContent = key === 'thrissur'
+        ? 'Thrissur → Cherai (via Aluva)'
+        : 'Perinthalmanna → Kochi (via Shoranur)';
+      document.getElementById('liveBusMeta').textContent = key === 'thrissur'
+        ? 'Private Bus KL-45-G-8210 • Est. arrival 09:18 AM'
+        : 'Private Bus KL-53-E-4210 • Est. arrival 09:55 AM';
+
+      renderRoutes();
+    }
+
+    function applyFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        if (btn.getAttribute('data-filter') === filter) {
+          btn.className = 'filter-pill shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-teal text-white transition active:scale-95';
+        } else {
+          btn.className = 'filter-pill shrink-0 min-h-[40px] text-xs font-semibold px-3.5 rounded-full bg-white text-slate border border-slate-200 transition active:scale-95';
+        }
+      });
+      renderRoutes();
+    }
+
+    function renderRoutes() {
+      const container = document.getElementById('routeCardsContainer');
+      const routes = [...corridorData[currentCorridor].routes];
+      const crowdRank = { green: 1, yellow: 2, red: 3 };
+
+      if (currentFilter === 'fastest') routes.sort((a, b) => a.durationMins - b.durationMins);
+      if (currentFilter === 'crowd') routes.sort((a, b) => crowdRank[a.crowd] - crowdRank[b.crowd]);
+      if (currentFilter === 'transfers') routes.sort((a, b) => a.transfers - b.transfers);
+      if (currentFilter === 'fare') routes.sort((a, b) => a.fare - b.fare);
+
+      const badgeStyles = {
+        green: 'bg-crowdGreenSoft text-crowdGreen border-crowdGreen/30',
+        yellow: 'bg-crowdYellowSoft text-crowdYellow border-crowdYellow/30',
+        red: 'bg-crowdRedSoft text-crowdRed border-crowdRed/30'
+      };
+
+      container.innerHTML = routes.map((r, idx) => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border ${idx === 0 ? 'border-teal ring-1 ring-teal/30' : 'border-slate-200/80'} transition">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="text-sm font-extrabold text-navy">${r.name}</h3>
+                ${idx === 0 ? '<span class="text-[9.5px] font-bold uppercase bg-teal text-white px-2 py-0.5 rounded-full">Best</span>' : ''}
+              </div>
+              <p class="text-xs text-slate mt-0.5">${r.breakdown}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs font-extrabold text-navy">${r.durationLabel}</p>
+              <p class="text-xs font-bold text-teal mt-0.5">₹${r.fare}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-3.5 pt-3 border-t border-slate-100">
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${badgeStyles[r.crowd]}">${r.crowdLabel}</span>
+            <button onclick="switchTab('live')" class="min-h-[44px] bg-navy hover:bg-[#163a5c] text-white text-xs font-bold px-4 rounded-xl active:scale-95 transition">
+              ${i18n[currentLang].start_journey} →
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // LIVE TAB
+    // =========================================================================
+    function toggleTrafficBlock() {
+      const card = document.getElementById('escapeAlertCard');
+      card.classList.toggle('hidden');
+      if (!card.classList.contains('hidden')) {
+        showToast(currentLang === 'en' ? 'Traffic block (+22m) simulated!' : 'ട്രാഫിക് ബ്ലോക്ക് (+22m) സിമുലേറ്റ് ചെയ്തു!');
+      }
+    }
+
+    // =========================================================================
+    // CROWD TAB
+    // =========================================================================
+    function selectBus(busId) {
+      currentBusId = busId;
+      document.getElementById('bus-btn-1').className = busId === 'KL-45-G-8210'
+        ? 'text-left min-h-[56px] p-3 rounded-xl border-2 border-teal bg-teal/5 transition active:scale-[0.98]'
+        : 'text-left min-h-[56px] p-3 rounded-xl border border-slate-200 bg-offwhite transition active:scale-[0.98]';
+      document.getElementById('bus-btn-2').className = busId === 'KL-53-E-4210'
+        ? 'text-left min-h-[56px] p-3 rounded-xl border-2 border-teal bg-teal/5 transition active:scale-[0.98]'
+        : 'text-left min-h-[56px] p-3 rounded-xl border border-slate-200 bg-offwhite transition active:scale-[0.98]';
+      renderStageLoads();
+    }
+
+    function renderStageLoads() {
+      const segs = busData[currentBusId];
+      const container = document.getElementById('stageLoadBars');
+      container.innerHTML = segs.map(s => {
+        const load = s.boarded - s.alighted;
+        const pct = Math.min(100, Math.round((load / s.cap) * 100));
+        const isRed = load > s.cap;
+        const isYellow = load >= 28 && load <= s.cap;
+        const barColor = isRed ? 'bg-crowdRed' : isYellow ? 'bg-crowdYellow' : 'bg-crowdGreen';
+        const textColor = isRed ? 'text-crowdRed' : isYellow ? 'text-crowdYellow' : 'text-crowdGreen';
+        const label = isRed ? 'Crowded' : isYellow ? 'Moderate' : 'Seats Available';
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+              <span class="font-bold text-navy">${s.seg}</span>
+              <span class="font-extrabold ${textColor} shrink-0">${load}/${s.cap} • ${label}</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Boarding: ${s.boarded} − Alighting: ${s.alighted} = Live Load: ${load}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitCrowdFeedback(level) {
+      rewardPoints += 5;
+      document.getElementById('rewardPointsDisplay').textContent = rewardPoints;
+      const labels = { green: 'Seats Available', yellow: 'Standing', red: 'Heavy Crowd' };
+      document.getElementById('feedbackStatus').innerHTML =
+        `<span class="text-crowdGreen font-bold">✓ Thanks! Updated as "${labels[level]}" (+5 pts added to Wallet).</span>`;
+      showToast(`+5 WayOn Reward Points! Total: ${rewardPoints} pts`);
+    }
+
+    // =========================================================================
+    // WALLET TAB & MODALS
+    // =========================================================================
+    function toggleSafeMode() {
+      safeModeOn = !safeModeOn;
+      const btn = document.getElementById('safeModeToggle');
+      const panel = document.getElementById('safeModePanel');
+      btn.className = safeModeOn
+        ? 'w-14 h-8 bg-teal rounded-full p-1 transition flex items-center justify-end shrink-0'
+        : 'w-14 h-8 bg-slate-300 rounded-full p-1 transition flex items-center justify-start shrink-0';
+      panel.classList.toggle('hidden', !safeModeOn);
+      showToast(safeModeOn ? 'Safe-Commute Mode ON' : 'Safe-Commute Mode OFF');
+    }
+
+    function openUpiModal() {
+      document.getElementById('modalTitle').textContent = 'Direct UPI Scan & Pay (Mock)';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="relative w-44 h-44 mx-auto bg-navy rounded-2xl p-3 flex items-center justify-center overflow-hidden">
+          <div class="w-full h-full bg-white rounded-xl grid grid-cols-5 grid-rows-5 gap-1 p-2">
+            <div class="bg-navy col-span-2 row-span-2 rounded-sm"></div>
+            <div class="bg-teal rounded-sm"></div>
+            <div class="bg-navy col-span-2 row-span-2 rounded-sm"></div>
+            <div class="bg-navy rounded-sm"></div>
+            <div class="bg-teal rounded-sm"></div>
+            <div class="bg-navy rounded-sm"></div>
+            <div class="bg-navy col-span-2 row-span-2 rounded-sm"></div>
+            <div class="bg-navy rounded-sm"></div>
+            <div class="bg-teal rounded-sm"></div>
+            <div class="bg-navy rounded-sm"></div>
+            <div class="bg-teal rounded-sm"></div>
+          </div>
+          <div class="qr-scan-line absolute left-3 right-3 h-0.5 bg-teal shadow-[0_0_8px_#12A594]"></div>
+        </div>
+        <p class="text-center font-semibold text-navy">Pay directly to bus owner via GPay / PhonePe / Paytm</p>
+        <p class="text-center text-[11px] text-slate-400">Zero funds held by WayOn • Instant ETM Stage sync (Phase 8 demo).</p>
+      `;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function openTicketModal(title, desc) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="bg-offwhite border border-slate-200 rounded-xl p-3.5 text-center">
+          <p class="font-bold text-navy">${desc}</p>
+          <p class="text-[11px] text-slate-400 mt-1.5">*Simulated deep-link preview for pitch demo.</p>
+        </div>
+      `;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function openRedeemModal() {
+      document.getElementById('modalTitle').textContent = 'Redeem WayOn Points';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="space-y-2.5">
+          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div><p class="font-bold text-navy">1 GB Mobile Data Voucher</p><p class="text-[11px] text-slate-400">100 pts</p></div>
+            <button onclick="redeemPoints(100, '1 GB Data Voucher')" class="min-h-[40px] bg-teal text-white text-xs font-bold px-3.5 rounded-lg active:scale-95">Claim</button>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+            <div><p class="font-bold text-navy">₹20 Bus Stand Cafe Coupon</p><p class="text-[11px] text-slate-400">150 pts</p></div>
+            <button onclick="redeemPoints(150, '₹20 Cafe Coupon')" class="min-h-[40px] bg-teal text-white text-xs font-bold px-3.5 rounded-lg active:scale-95">Claim</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function redeemPoints(cost, item) {
+      if (rewardPoints < cost) {
+        showToast('Not enough points! Submit crowd feedback (+5 pts).');
+        return;
+      }
+      rewardPoints -= cost;
+      document.getElementById('rewardPointsDisplay').textContent = rewardPoints;
+      closeModal();
+      showToast(`Redeemed: ${item} (-${cost} pts)`);
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    // Initialize
+    renderRoutes();
+    renderStageLoads();
+  </script>
+</body>
+</html>
